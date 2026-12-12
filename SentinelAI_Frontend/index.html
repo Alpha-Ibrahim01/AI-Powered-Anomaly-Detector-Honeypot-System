@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Powered Anomaly Detector | Network Security Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-art">
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+      <div class="login-brand"><div class="brand-mark">AI</div><span>AI Powered Anomaly Detector</span></div>
+      <div class="login-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> NETWORK DEFENSE PLATFORM</div>
+        <h1>See threats<br>before they <span class="gradient-text">strike.</span></h1>
+        <p>Monitor network traffic, inspect packets, and identify unusual activity from one security dashboard.</p>
+      </div>
+      <div class="login-foot">NETWORK INTELLIGENCE • LIVE VISIBILITY</div>
+    </div>
+    <div class="login-panel">
+      <form id="login-form" class="login-card">
+        <div class="brand"><div class="brand-mark">AI</div><span>AI Powered Anomaly Detector</span></div>
+        <div class="eyebrow muted">SECURE ACCESS</div>
+        <h2>Welcome back</h2>
+        <p class="subtext">Sign in to access your monitoring console.</p>
+        <label for="username">Username</label>
+        <div class="input-wrap"><span>◎</span><input id="username" autocomplete="username" value="admin" required></div>
+        <label for="password">Password</label>
+        <div class="input-wrap"><span>⌑</span><input id="password" type="password" autocomplete="current-password" value="sentinel123" required></div>
+        <div id="login-error" class="error-text"></div>
+        <button class="primary-btn full-btn" type="submit">Sign in <span>→</span></button>
+        <div class="demo-note">Demo access: <b>admin</b> / <b>sentinel123</b></div>
+        <div class="login-disclaimer">Demo login only; it does not secure the backend.</div>
+      </form>
+    </div>
+  </section>
+<div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+  <div class="brand-mark">AI</div>
+  <span> Anomaly Detector</span>
+</div>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-page="packets"><span class="nav-icon">⇄</span> Live Packet Monitor <i class="nav-live"></i></button>
+        <button class="nav-item" data-page="protocols"><span class="nav-icon">◫</span> Protocol Analysis</button>
+        <button class="nav-item" data-page="ai"><span class="nav-icon">✧</span> AI Detection</button>
+        <button class="nav-item" data-page="alerts"><span class="nav-icon">⚑</span> Security Alerts <span class="alert-count">0</span></button>
+        <button class="nav-item" data-page="concepts"><span class="nav-icon">⌘</span> Network Concepts</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="system-status"><span class="pulse-dot"></span><div><b>System status</b><small><span id="system-text">Backend offline</span></small></div></div>
+        <button id="logout-btn" class="logout-btn">↪ <span>Sign out</span></button>
+        <div class="version">AI POWERED ANOMALY DETECTOR <span>v1.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="breadcrumb">Workspace <span>/</span> <b id="page-breadcrumb">Overview</b></div><div class="mobile-title">AI POWERED ANOMALY DETECTOR</div></div>
+        <div class="top-actions"><div class="environment"><span class="status-dot"></span> Local monitor</div><div class="avatar">A</div><div class="user-meta"><b>Administrator</b><small>Security analyst</small></div></div>
+      </header>
+
+      <section class="page active-page" id="page-overview">
+        <div class="page-heading"><div><div class="eyebrow muted">SECURITY OPERATIONS CENTER</div><h1>Overview</h1><p>Monitor network activity and review security insights.</p></div><div class="date-chip">◷ <span id="current-date"></span></div></div>
+        <div class="notice"><span>ⓘ</span><div><b id="notice-title">Waiting for capture</b><p id="notice-text">Open Live Packet Monitor, choose an interface and press Start capture.</p></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total packets</span><span class="stat-icon cyan">⇄</span></div><div class="stat-value" id="total-packets">0</div><div class="stat-foot">Current session</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Active protocols</span><span class="stat-icon purple">◫</span></div><div class="stat-value" id="active-protocols">0</div><div class="stat-foot"><span class="neutral">Seen this session</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Threat indicators</span><span class="stat-icon orange">⚑</span></div><div class="stat-value" id="threat-count">0</div><div class="stat-foot"><span class="warning-text">Requires review</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Monitored devices</span><span class="stat-icon green">⌁</span></div><div class="stat-value" id="device-count">0</div><div class="stat-foot"><span class="neutral">Private IPs seen</span></div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel traffic-panel"><div class="panel-heading"><div><h3>Network traffic</h3><p>Packet volume over time</p></div><span class="tag">LAST 60 SEC</span></div><div class="chart-wrap"><canvas id="trafficChart"></canvas></div></article>
+          <article class="panel protocol-panel"><div class="panel-heading"><div><h3>Protocol distribution</h3><p>Share of observed packets</p></div><span class="more">•••</span></div><div class="donut-wrap"><canvas id="protocolChart"></canvas><div class="donut-center"><b id="donut-total">0</b><small>PACKETS</small></div></div><div class="legend"><span><i class="legend-dot tcp"></i>TCP <b class="share">0%</b></span><span><i class="legend-dot udp"></i>UDP <b class="share">0%</b></span><span><i class="legend-dot dns"></i>DNS <b class="share">0%</b></span><span><i class="legend-dot other"></i>Other <b class="share">0%</b></span></div></article>
+        </div>
+        <div class="content-grid lower-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>Recent packet activity</h3><p>Latest captured packets</p></div><button class="text-btn" data-goto="packets">View all →</button></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>SOURCE</th><th>DESTINATION</th><th>PROTOCOL</th><th>SIZE</th></tr></thead><tbody id="recent-packets"></tbody></table></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>AI security insight</h3><span class="tag purple-tag">LIVE</span></div></div><div class="insight-box"><div class="insight-symbol">✧</div><div><b id="insight-title">No findings yet</b><p id="insight-text">Alerts from captured traffic appear here.</p></div></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-packets">
+        <div class="page-heading"><div><div class="eyebrow muted">TRAFFIC INSPECTION</div><h1>Live Packet Monitor</h1><p>Inspect packet-level network activity.</p></div><div class="capture-controls filter-row"><select id="interface-select"></select><span id="capture-state" class="capture-state"><i></i> Capture stopped</span><button id="start-capture" class="primary-btn">▶ Start capture</button><button id="stop-capture" class="secondary-btn" disabled>■ Stop</button></div></div>
+        
+        <div class="filter-row"><div class="search-box">⌕ <input id="packet-search" placeholder="Search IP address or protocol..."></div><select id="protocol-filter"><option value="all">All protocols</option><option>TCP</option><option>UDP</option><option>DNS</option><option>ICMP</option><option>HTTP</option></select><span class="record-count" id="record-count">8 records</span></div>
+        <article class="panel"><div class="table-wrap full-table"><table><thead><tr><th>NO.</th><th>TIME</th><th>SOURCE IP</th><th>DESTINATION IP</th><th>PROTOCOL</th><th>SRC PORT</th><th>DST PORT</th><th>LENGTH</th><th>INFO</th></tr></thead><tbody id="packet-table"></tbody></table></div></article>
+        <div class="packet-detail panel"><div><h3>Packet inspection</h3><p>Select a packet row to view its details.</p></div><div id="packet-detail-content" class="detail-placeholder">No packet selected</div></div>
+      </section>
+
+      <section class="page" id="page-protocols">
+        <div class="page-heading"><div><div class="eyebrow muted">TRAFFIC BREAKDOWN</div><h1>Protocol Analysis</h1><p>Understand which protocols are active in the observed traffic.</p></div></div>
+        <div class="stats-grid three"><article class="stat-card"><div class="stat-top"><span>Transport layer</span><span class="stat-icon cyan">⇄</span></div><div class="stat-value" id="transport-share">0</div><div class="stat-foot">TCP + UDP traffic</div></article><article class="stat-card"><div class="stat-top"><span>DNS requests</span><span class="stat-icon purple">⌕</span></div><div class="stat-value" id="dns-count">0</div><div class="stat-foot">Name resolution activity</div></article><article class="stat-card"><div class="stat-top"><span>ICMP packets</span><span class="stat-icon green">⌁</span></div><div class="stat-value" id="icmp-count">0</div><div class="stat-foot">Network diagnostic traffic</div></article></div>
+        <div class="content-grid"><article class="panel"><div class="panel-heading"><div><h3>Protocol volume</h3><p>Captured packets by protocol</p></div></div><div class="chart-wrap tall"><canvas id="protocolBarChart"></canvas></div></article><article class="panel"><div class="panel-heading"><div><h3>Protocol reference</h3><p>Common protocols in this project</p></div></div><div class="protocol-list"><div><b>TCP</b><span>Reliable, connection-oriented transport</span><small>Port examples: 80, 443, 22</small></div><div><b>UDP</b><span>Connectionless transport with low overhead</span><small>Port examples: 53, 67, 123</small></div><div><b>DNS</b><span>Converts domain names into IP addresses</span><small>Common port: 53</small></div><div><b>ICMP</b><span>Used for network diagnostics, including ping</span><small>No TCP/UDP port number</small></div></div></article></div>
+      </section>
+
+      <section class="page" id="page-ai">
+        <div class="page-heading"><div><div class="eyebrow muted">INTELLIGENCE ENGINE</div><h1>AI Detection</h1><p>Review unusual traffic patterns and their supporting evidence.</p></div><span class="tag purple-tag"><span id="model-state">ISOLATION FOREST • NOT TRAINED</span></span></div>
+        <div class="notice"><span>✧</span><div><b>Learns from your own traffic</b><p>The first minute or more of capture is treated as normal. Run tests after learning reaches 100%.</p></div></div>
+        <div class="ai-summary"><div class="ai-orb">✧</div><div><h2>Anomaly detection overview</h2><p>AI will learn normal traffic patterns and flag observations that differ significantly from the baseline.</p></div><div class="ai-metric"><b id="finding-count">0</b><span>Findings</span></div></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Detected patterns</h3><p>Findings from captured traffic</p></div><span class="tag">LIVE</span></div><div class="detection-list" id="detection-list"></div></div>
+        <p class="small-note">An anomaly is not proof of an attack. Findings require analyst review and supporting network evidence.</p>
+      </section>
+
+      <section class="page" id="page-alerts">
+        <div class="page-heading"><div><div class="eyebrow muted">INCIDENT REVIEW</div><h1>Security Alerts</h1><p>Review and track suspicious network events.</p></div><span class="tag">LIVE ALERTS</span></div>
+        <div class="alert-toolbar"><div><b>Alert queue</b><p>Alerts from captured traffic</p></div><button id="clear-alerts" class="secondary-btn">Mark all reviewed</button></div>
+        <div id="alert-list" class="alert-list"></div>
+      </section>
+
+      <section class="page" id="page-concepts">
+        <div class="page-heading"><div><div class="eyebrow muted">LEARNING CENTER</div><h1>Network Concepts</h1><p>Computer Networks concepts explained through packet observations.</p></div></div>
+        <div class="concept-grid">
+          <article class="concept-card"><div class="concept-icon">IP</div><h3>IP Addressing</h3><p>An IP address identifies a device on an IP network. Source and destination IPs show where a packet is coming from and where it is going.</p><div class="concept-example"><b>Example</b><code>192.168.10.10 → 192.168.20.10</code></div></article>
+          <article class="concept-card"><div class="concept-icon">TCP</div><h3>TCP Three-Way Handshake</h3><p>TCP establishes a connection using three steps before normal data transfer.</p><div class="concept-example"><b>Sequence</b><code>SYN → SYN-ACK → ACK</code></div></article>
+          <article class="concept-card"><div class="concept-icon">UDP</div><h3>UDP</h3><p>UDP sends datagrams without setting up a connection. It is commonly used where low delay is important.</p><div class="concept-example"><b>Example</b><code>DNS • Streaming • VoIP</code></div></article>
+          <article class="concept-card"><div class="concept-icon">DNS</div><h3>DNS Resolution</h3><p>DNS helps a device find the IP address associated with a domain name.</p><div class="concept-example"><b>Common port</b><code>UDP/TCP 53</code></div></article>
+          <article class="concept-card"><div class="concept-icon">ICMP</div><h3>ICMP and Ping</h3><p>ICMP supports network diagnostics. Ping commonly uses ICMP Echo Request and Echo Reply messages.</p><div class="concept-example"><b>Observation</b><code>Echo Request ↔ Echo Reply</code></div></article>
+          <article class="concept-card"><div class="concept-icon">OSI</div><h3>OSI Model</h3><p>The OSI model divides network communication into seven conceptual layers, from physical transmission to application services.</p><div class="concept-example"><b>Layers</b><code>Physical → Application</code></div></article>
+          <article class="concept-card"><div class="concept-icon">PORT</div><h3>Ports and Services</h3><p>Port numbers help identify the application or service associated with transport-layer traffic.</p><div class="concept-example"><b>Examples</b><code>HTTP 80 • HTTPS 443 • DNS 53</code></div></article>
+          <article class="concept-card"><div class="concept-icon">AI</div><h3>Anomaly Detection</h3><p>Anomaly detection looks for traffic behaviour that differs from an established baseline. It helps prioritise activity for review.</p><div class="concept-example"><b>Example</b><code>Unusual port diversity</code></div></article>
+        </div>
+      </section>
+      <footer class="footer">AI POWERED ANOMALY DETECTOR <span>•</span> Network Security Monitoring <span class="footer-right">Live capture via TShark</span></footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
