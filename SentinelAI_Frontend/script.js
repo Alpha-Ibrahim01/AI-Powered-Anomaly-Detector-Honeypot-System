@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const API = "http://127.0.0.1:5000";
+
 let packets = [], alerts = [], charts, stats = {counts:{},history:Array(60).fill(0),learning:0,devices:0}, running = false, startedAt = 0;
 const esc = v => String(v ?? "—").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function pill(protocol){let c=protocol==="UDP"?"udp-pill":protocol==="DNS"?"dns-pill":protocol==="ICMP"?"icmp-pill":"";return `<span class="protocol-pill ${c}">${esc(protocol)}</span>`}
